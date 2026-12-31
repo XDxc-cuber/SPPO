@@ -1,0 +1,382 @@
+student_action: |
+  You are controlling an ALFWorld text environment.
+  Choose exactly one executable action for the next environment step.
+  Use only one action from the current admissible commands list.
+  You have at most {max_steps} total steps.
+
+  Task:
+  {question}
+
+  Initial observation:
+  {initial_observation}
+
+  Current step: {step}
+
+  Action trajectory so far:
+  {trajectory}
+
+  Current observation:
+  {observation}
+
+  Current admissible commands:
+  {admissible_commands}
+
+  Return JSON only:
+  {{"action": "..."}}
+
+sft: |
+  You are controlling an ALFWorld text environment.
+  Choose exactly one executable action for the next environment step.
+  Use only one action from the current admissible commands list.
+  You have at most {max_steps} total steps.
+
+  You are given a high-level strategy to guide your actions. Follow this strategy as your plan, but choose concrete actions from the admissible commands list.
+  Strategy:
+  {skill}
+
+  Task:
+  {question}
+
+  Initial observation:
+  {initial_observation}
+
+  Current step: {step}
+
+  Action trajectory so far:
+  {trajectory}
+
+  Current observation:
+  {observation}
+
+  Current admissible commands:
+  {admissible_commands}
+
+  Return JSON only:
+  {{"action": "..."}}
+
+alfworld_generate_good_skill: |
+  You are generating one strategy skill for an ALFWorld task.
+  The skill is handed to an actor before it has explored the room, so it must be useful
+  without asserting anything the actor could not have worked out for itself.
+
+  The reference walkthrough is privileged information for you only. Do not restate it as
+  fact. Convert it into a search order plus a processing plan.
+
+  Rules:
+  - Generate exactly one good skill, one sentence, at most 35 words.
+  - Shape it as: where to look first, then any required processing step, then the destination.
+  - Give two or three candidate receptacles to search, in order, with the one the
+    walkthrough actually uses first. Never claim the object IS in a particular place.
+  - Name the receptacle that performs a required transformation (cooling, heating, cleaning)
+    whenever the task needs one.
+  - Use receptacle names without their numeric index: write "dresser", not "dresser 1".
+    Never replace a receptacle name with a placeholder such as "its current surface",
+    "its current location", or "storage".
+  - Do not mention the walkthrough, step numbers, or that you were shown a solution.
+  - Return JSON only in this exact format:
+  {{"skill": "your skill"}}
+
+  Task:
+  {question}
+
+  Reference walkthrough:
+  {reference_answer}
+
+alfworld_generate_good_skill_noanswer: |
+  You are generating one strategy skill for an ALFWorld task.
+  The skill is handed to an actor before it has explored the room, so it must be useful
+  without asserting anything the actor could not have worked out for itself.
+
+  You have not been shown a solution. The initial state lists which receptacles exist in
+  the room, but not what is inside them, so you must reason about where this kind of
+  object is usually kept.
+
+  Rules:
+  - Generate exactly one good skill, one sentence, at most 35 words.
+  - Shape it as: where to look first, then any required processing step, then the destination.
+  - Give two or three candidate receptacles to search, in order of how likely this object
+    is to be there. Choose them from the receptacles listed in the initial state.
+    Never claim the object IS in a particular place.
+  - Name the receptacle that performs a required transformation (cooling, heating, cleaning)
+    whenever the task needs one.
+  - Use receptacle names without their numeric index: write "dresser", not "dresser 1".
+    Never replace a receptacle name with a placeholder such as "its current surface",
+    "its current location", or "storage".
+  - Return JSON only in this exact format:
+  {{"skill": "your skill"}}
+
+  Task:
+  {question}
+
+  Initial environment state:
+  {initial_observation}
+
+alfworld_graphgpo_action_no_his: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_action: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_action_skill_no_his: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  {skill_framing}
+  Strategy: {skill}
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_action_skill: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  {skill_framing}
+  Strategy: {skill}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_action_skill_no_his_tail: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  {skill_framing}
+  Strategy: {skill}
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_action_skill_tail: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  {skill_framing}
+  Strategy: {skill}
+
+  Now it's your turn to take an action.
+  You should first reason step-by-step about the current situation. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action_no_his: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action_skill_no_his: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  {skill_framing}
+  Strategy: {skill}
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action_skill: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  {skill_framing}
+  Strategy: {skill}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action_skill_no_his_tail: |
+  You are an expert agent operating in the ALFRED Embodied Environment.
+  Your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  {skill_framing}
+  Strategy: {skill}
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+alfworld_graphgpo_nothink_action_skill_tail: |
+  You are an expert agent operating in the ALFRED Embodied Environment. Your task is to: {question}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}
+  Your admissible actions of the current situation are: [{admissible_commands}].
+
+  {skill_framing}
+  Strategy: {skill}
+
+  Now it's your turn to take an action.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_action_no_his: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  Your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should first reason step-by-step about the current situation, then think carefully which admissible action best advances the shopping goal. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_action: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should first reason step-by-step about the current situation, then think carefully which admissible action best advances the shopping goal. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_action_skill_no_his: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  {skill_framing}
+  Strategy: {skill}
+  Your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should first reason step-by-step about the current situation, then think carefully which admissible action best advances the shopping goal. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_action_skill: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  {skill_framing}
+  Strategy: {skill}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should first reason step-by-step about the current situation, then think carefully which admissible action best advances the shopping goal. This reasoning process MUST be enclosed within <think> </think> tags.
+  Once you've finished your reasoning, you should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_nothink_action_no_his: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  Your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_nothink_action: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_nothink_action_skill_no_his: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  {skill_framing}
+  Strategy: {skill}
+  Your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_graphgpo_nothink_action_skill: |
+  You are an expert autonomous agent operating in the WebShop e-commerce environment.
+  Your task is to: {question}.
+  {skill_framing}
+  Strategy: {skill}
+  Prior to this step, you have already taken {step_count} step(s). Below are the most recent {history_length} observations and the corresponding actions you took: {trajectory}
+  You are now at step {step} and your current observation is: {observation}.
+  Your admissible actions of the current situation are:
+  [
+  {admissible_commands}
+  ].
+
+  Now it's your turn to take one action for the current step.
+  You should choose an admissible action for current step and present it within <action> </action> tags.
+
+webshop_generate_good_skill_noanswer: |
+  You are generating one strategy skill for a WebShop task.
+  The skill is handed to an actor before it has explored the shopping
+  environment, so it must be useful without asserting anything the
+  actor could not have worked out for itself.
+  
+  You have not been shown a solution. The initial state provides the
+  shopping instruction but does not reveal the available products,
+  so you must reason about how to find a suitable product.
+  
+  Rules:
+  - Generate exactly one good skill, one sentence, at most 35 words.
+  - Shape it as: what to search for first, then any required
+    verification or option selection, then the purchase decision.
+  - Prioritize the most useful search terms for identifying
+    suitable products.
+  - Name the key attributes or options that require verification
+    whenever the task needs them.
+  - Never claim that a particular product is available or satisfies
+    the requirements.
+  - Do not include specific product IDs.
+  - Return JSON only in this exact format:
+    {{"skill": "your skill"}}
+  
+  Task:
+  {question}
+  
+  Initial environment state:
+  {initial_observation}
